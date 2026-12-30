@@ -1,0 +1,9 @@
+# Combine with docker-compose-dev.yaml (and optionally content-dev) to select KG.
+# Keep web and worker/beat strategy settings consistent without editing .env.
+services:
+  web:
+    environment:
+      RECOMMENDATION_STRATEGY: kg
+  celery_worker:
+    environment:
+      RECOMMENDATION_STRATEGY: kg

@@ -286,4 +286,12 @@ def get_recommended_media(request, limit=50, current_media_id=None):
         from .content_recommendations import get_content_recommendations
 
         return get_content_recommendations(request.user, limit, current_media_id)
+    if strategy == "association":
+        from .association_recommendations import get_association_recommendations
+
+        return get_association_recommendations(request.user, limit, current_media_id)
+    if strategy == "kg":
+        from .knowledge_graph_recommendations import get_knowledge_graph_recommendations
+
+        return get_knowledge_graph_recommendations(request.user, limit, current_media_id)
     return _get_original_recommendations(request, limit, enabled=strategy == "cf")

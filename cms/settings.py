@@ -3,7 +3,11 @@ import os
 from celery.schedules import crontab
 from django.utils.translation import gettext_lazy as _
 
-from files.recommendation_config import content_parameters, resolve_strategy
+from files.recommendation_config import (
+    association_parameters,
+    content_parameters,
+    resolve_strategy,
+)
 
 DEBUG = False
 
@@ -456,6 +460,8 @@ CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERYD_PREFETCH_MULTIPLIER = 1
 
 RECOMMENDATION_STRATEGY = ""
+ASSOCIATION_MIN_USERS = 3
+ASSOCIATION_MIN_CONFIDENCE = 0.5
 CONTENT_RECOMMENDATION_ALPHA = 0.5
 CONTENT_RECOMMENDATION_WEIGHTS = {"watch": 1.0, "like": 3.0, "playlist": 4.0}
 ENABLE_COLLABORATIVE_FILTERING = False
@@ -471,6 +477,11 @@ COLLABORATIVE_FILTERING_USER_CACHE_TIMEOUT = 15 * 60
 COLLABORATIVE_FILTERING_ALGORITHM_VERSION = "item_cf_v1"
 
 CELERY_BEAT_SCHEDULE = {
+    "build_association_rules": {
+        "task": "build_association_rules",
+        "schedule": crontab(minute=0),
+        "options": {"queue": "long_tasks", "expires": 3600},
+    },
     "close_idle_viewing_sessions": {
         "task": "close_idle_viewing_sessions",
         "schedule": crontab(minute="*"),
@@ -729,3 +740,4 @@ if USE_LTI:
 
 resolve_strategy(RECOMMENDATION_STRATEGY, ENABLE_COLLABORATIVE_FILTERING)
 content_parameters(CONTENT_RECOMMENDATION_ALPHA, CONTENT_RECOMMENDATION_WEIGHTS)
+association_parameters(ASSOCIATION_MIN_USERS, ASSOCIATION_MIN_CONFIDENCE)

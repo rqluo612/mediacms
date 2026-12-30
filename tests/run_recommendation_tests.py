@@ -26,6 +26,8 @@ with tempfile.TemporaryDirectory(prefix="recommendation-tests-") as root:
     from django.test.runner import DiscoverRunner
 
     labels = sys.argv[1:] or [
+        "tests.services.test_knowledge_graph_recommendations",
+        "tests.services.test_association_recommendations",
         "tests.services.test_content_recommendations",
         "tests.services.test_recommendations",
         "tests.api.test_media_recommendations",
