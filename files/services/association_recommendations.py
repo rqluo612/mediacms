@@ -204,11 +204,7 @@ def get_association_recommendations(user, limit=50, current_media_id=None):
     # are readable by everyone under the current permission policy.
     request = SimpleNamespace(method="GET", user=user)
     permission = IsUserOrEditor()
-    candidates = {
-        media.pk: media
-        for media in eligible_catalogue().exclude(pk__in=excluded).select_related("user").prefetch_related("tags")
-        if permission.has_object_permission(request, None, media)
-    }
+    candidates = {media.pk: media for media in eligible_catalogue().exclude(pk__in=excluded).select_related("user").prefetch_related("tags") if permission.has_object_permission(request, None, media)}
     matched = [candidate for candidate in rank_candidates(history, rules or []) if candidate in candidates]
     popular = sorted(candidates, key=lambda key: (-candidates[key].views, -candidates[key].likes, -(candidates[key].add_date.timestamp() if candidates[key].add_date else 0), key))
     result, seen = [], set()
