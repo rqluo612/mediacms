@@ -79,7 +79,17 @@ class AssociationTests(TestCase):
         cache.set(ar.CACHE_KEY, [((self.seed.pk,), self.match.pk, 0.8, 3)], None)
 
     def media(self, title, **fields):
-        values = dict(user=self.peer, title=title, friendly_token=uuid.uuid4().hex, media_file='original/ar-test.mp4', media_type='video', state='public', encoding_status='success', is_reviewed=True, listable=True)
+        values = dict(
+            user=self.peer,
+            title=title,
+            friendly_token=uuid.uuid4().hex,
+            media_file='original/ar-test.mp4',
+            media_type='video',
+            state='public',
+            encoding_status='success',
+            is_reviewed=True,
+            listable=True,
+        )
         values.update(fields)
         media = Media(**values)
         Media.objects.bulk_create([media])
@@ -119,7 +129,16 @@ class AssociationTests(TestCase):
         self.assertEqual(self.result(limit=0), [])
 
     def test_all_catalogue_filters_and_object_permission_apply_to_both_sources(self):
-        for fields in ({'state': 'private'}, {'state': 'unlisted'}, {'is_reviewed': False}, {'encoding_status': 'pending'}, {'listable': False}, {'media_type': 'audio'}, {'media_type': 'image'}, {'media_type': 'pdf'}):
+        for fields in (
+            {'state': 'private'},
+            {'state': 'unlisted'},
+            {'is_reviewed': False},
+            {'encoding_status': 'pending'},
+            {'listable': False},
+            {'media_type': 'audio'},
+            {'media_type': 'image'},
+            {'media_type': 'pdf'},
+        ):
             item = self.media('invalid', views=9999, **fields)
             cache.set(ar.CACHE_KEY, cache.get(ar.CACHE_KEY) + [((self.seed.pk,), item.pk, 1, 99)], None)
         with patch.object(ar.IsUserOrEditor, 'has_object_permission', side_effect=lambda request, view, media: media.pk != self.match.pk):
@@ -128,7 +147,9 @@ class AssociationTests(TestCase):
 
     def test_cold_cache_queues_once_never_mines_in_request_even_eager(self):
         cache.delete(ar.CACHE_KEY)
-        with patch.object(build_association_rules.app, 'send_task') as send, patch.object(ar, 'calculate_rules', side_effect=AssertionError('mining in web')), self.settings(CELERY_TASK_ALWAYS_EAGER=True):
+        with patch.object(build_association_rules.app, 'send_task') as send, patch.object(ar, 'calculate_rules', side_effect=AssertionError('mining in web')), self.settings(
+            CELERY_TASK_ALWAYS_EAGER=True
+        ):
             for _ in range(2):
                 self.assertEqual([m.pk for m in self.result()], [self.popular.pk, self.match.pk])
             send.assert_called_once_with('build_association_rules', queue='long_tasks', expires=ar.ENQUEUE_SECONDS)
@@ -213,7 +234,9 @@ class AssociationTests(TestCase):
         detail = self.client.get('/api/v1/media/' + self.seed.friendly_token).json()
         self.assertEqual(detail['autoplay_next']['behavior_context']['algorithm_id'], 'AR')
         session = self.client.post('/api/v1/behavior/sessions', {'client_session_id': str(uuid.uuid4())}, content_type='application/json').json()['session_id']
-        response = self.client.post('/api/v1/behavior/interactions', {'session_id': session, 'video_id': self.match.friendly_token, 'recommendation_context': context['attribution_token']}, content_type='application/json')
+        response = self.client.post(
+            '/api/v1/behavior/interactions', {'session_id': session, 'video_id': self.match.friendly_token, 'recommendation_context': context['attribution_token']}, content_type='application/json'
+        )
         self.assertEqual(response.status_code, 201)
         log = UserBehaviorLog.objects.get(interaction_id=response.json()['interaction_id'])
         self.assertEqual((log.algorithm_id, log.algorithm_version, log.recommendation_rank), ('AR', ar.ALGORITHM_VERSION, 1))
