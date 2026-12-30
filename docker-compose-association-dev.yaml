@@ -1,0 +1,14 @@
+# Combine with docker-compose-dev.yaml. Explicitly configure both the producer
+# and the worker/beat process; no .env edits or external mining dependencies.
+services:
+  web:
+    environment: &association
+      RECOMMENDATION_STRATEGY: association
+      ASSOCIATION_MIN_USERS: ${ASSOCIATION_MIN_USERS:-3}
+      ASSOCIATION_MIN_CONFIDENCE: ${ASSOCIATION_MIN_CONFIDENCE:-0.5}
+  celery_worker:
+    environment:
+      <<: *association
+      ENABLE_CELERY_LONG: 'yes'
+      ENABLE_CELERY_SHORT: 'yes'
+      ENABLE_CELERY_BEAT: 'yes'

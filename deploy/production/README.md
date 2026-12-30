@@ -128,3 +128,7 @@ but intact until the HTTPS acceptance tests and a restore test have passed.
 HSTS subdomains and `X_FRAME_OPTIONS=DENY`. Do not enable HSTS preload or
 subdomain coverage until every subdomain is permanently HTTPS-only. MediaCMS
 keeps same-origin framing support for its embed/LMS features.
+
+关联规则推荐的默认阈值、自动构建、启用命令及隔离测试见 [独立关联规则推荐](../../ASSOCIATION_RECOMMENDATIONS.md)。
+
+基础知识图谱推荐的计分规则、启用命令和验收步骤见 [知识图谱推荐](../../KNOWLEDGE_GRAPH_RECOMMENDATIONS.md)。

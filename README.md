@@ -135,3 +135,7 @@ If you like the project, here's a few things you can do
 ## Contact
 
 info@mediacms.io
+
+关联规则推荐的默认阈值、自动构建、启用命令及隔离测试见 [独立关联规则推荐](ASSOCIATION_RECOMMENDATIONS.md)。
+
+基础知识图谱推荐的计分规则、启用命令和验收步骤见 [知识图谱推荐](KNOWLEDGE_GRAPH_RECOMMENDATIONS.md)。

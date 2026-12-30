@@ -15,6 +15,7 @@ from files.services.recommendations import (
 from files.tests import create_account
 
 CF_SETTINGS = {
+    "RECOMMENDATION_STRATEGY": "",  # Isolate the legacy switch from deployment env.
     "ENABLE_COLLABORATIVE_FILTERING": True,
     "COLLABORATIVE_FILTERING_MIN_INTERACTIONS": 2,
     "COLLABORATIVE_FILTERING_WEIGHTS": {"watch": 1.0, "like": 3.0, "playlist": 4.0},

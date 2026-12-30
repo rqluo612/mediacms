@@ -942,6 +942,17 @@ def build_collaborative_filtering_similarity():
     return len(similarities)
 
 
+@task(name="build_association_rules", queue="long_tasks", soft_time_limit=3000, time_limit=3300)
+def build_association_rules():
+    """Hourly independent model refresh; never executed in a web request."""
+    from .recommendation_config import resolve_strategy
+    from .services.association_recommendations import build_and_cache_rules
+
+    if resolve_strategy(getattr(settings, "RECOMMENDATION_STRATEGY", ""), getattr(settings, "ENABLE_COLLABORATIVE_FILTERING", False)) != "association":
+        return None
+    return build_and_cache_rules()
+
+
 @task(name="update_listings_thumbnails", queue="long_tasks")
 def update_listings_thumbnails():
     """Populate listings_thumbnail field for models"""
